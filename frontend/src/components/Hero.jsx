@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+
+const slides = [
+  "/images/hero3.jpg",
+  "/images/hero4.jpg",
+  "/images/hero1.jpg",
+];
 
 function Hero() {
   const navigate = useNavigate();
-
-  const slides = [
-    "/images/hero3.jpg",
-    "/images/hero4.jpg",
-    "/images/hero1.jpg",
-  ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [showLoginMessage, setShowLoginMessage] = useState(false);
@@ -23,22 +23,6 @@ function Hero() {
 
     return () => clearInterval(timer);
   }, []);
-
-  // =========================
-  // NEXT SLIDE
-  // =========================
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slides.length);
-  };
-
-  // =========================
-  // PREVIOUS SLIDE
-  // =========================
-  const previousSlide = () => {
-    setCurrentSlide(
-      (prev) => (prev - 1 + slides.length) % slides.length
-    );
-  };
 
   // =========================
   // BOOKING BUTTON
