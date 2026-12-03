@@ -1,0 +1,27 @@
+# Separate Compose project so it never touches the app stack in docker-compose.yml.
+name: olivia-jenkins
+
+services:
+  jenkins:
+    build:
+      context: ./jenkins
+    image: olivia-jenkins:local
+    container_name: olivia-jenkins
+    restart: unless-stopped
+    # Admin credentials and optional overrides (copy jenkins/.env.example).
+    env_file:
+      - ./jenkins/.env
+    # Needed so the jenkins user can use the host Docker socket.
+    # Docker Desktop exposes the socket as root:root, so group 0 works there;
+    # on a Linux host set DOCKER_GID to the host's `docker` group id.
+    group_add:
+      - "${DOCKER_GID:-0}"
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:50000:50000"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins-data:

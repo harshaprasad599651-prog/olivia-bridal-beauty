@@ -1,0 +1,51 @@
+# Jenkins Configuration as Code: the controller comes up fully configured,
+# with no setup wizard. Values in ${...} come from jenkins/.env.
+jenkins:
+  systemMessage: "Olivia Bridal Beauty CI"
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID:-admin}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "${JENKINS_URL:-http://localhost:8080/}"
+
+jobs:
+  - script: |
+      multibranchPipelineJob('olivia-bridal-beauty') {
+        displayName('Olivia Bridal Beauty')
+        description('Builds every branch of the repository that contains a Jenkinsfile.')
+        branchSources {
+          branchSource {
+            source {
+              git {
+                id('olivia-bridal-beauty-git')
+                remote('${JENKINS_REPO_URL:-https://github.com/harshaprasad599651-prog/olivia-bridal-beauty.git}')
+                credentialsId('${JENKINS_REPO_CREDENTIALS_ID:-}')
+                traits {
+                  gitBranchDiscovery()
+                }
+              }
+            }
+          }
+        }
+        // No inbound webhooks reach localhost, so poll the remote for new commits.
+        triggers {
+          periodicFolderTrigger {
+            interval('5m')
+          }
+        }
+        orphanedItemStrategy {
+          discardOldItems {
+            numToKeep(10)
+          }
+        }
+      }

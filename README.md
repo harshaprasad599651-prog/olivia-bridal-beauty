@@ -403,6 +403,64 @@ public deployment:
 4.  Commit with a descriptive message.
 5.  Push the branch and open a pull request.
 
+## Jenkins CI setup
+
+The `Jenkinsfile` runs on every branch that contains it:
+
+1. **Checks** (in parallel)
+   - Backend: `npm ci`, then a syntax check of every `.js` file (there is no test suite yet).
+   - Frontend: `npm ci`, `npm run lint`, `npm run build`.
+2. **Build Docker images**: builds `olivia-bridal-beauty-backend` and
+   `olivia-bridal-beauty-frontend`, tagged `:latest`.
+
+### Run Jenkins locally
+
+The Jenkins image in `jenkins/` comes with Node.js 22, the Docker CLI
+(it uses the host's Docker engine through the mounted socket) and all
+required plugins. It configures itself on first start from
+`jenkins/casc.yaml` (Configuration as Code), so there is no setup wizard.
+
+1. Start Docker Desktop.
+2. Create the admin credentials file (`jenkins/.env` is git-ignored):
+
+   ```bash
+   cp jenkins/.env.example jenkins/.env
+   # then set JENKINS_ADMIN_PASSWORD in jenkins/.env
+   ```
+
+3. Build and start Jenkins:
+
+   ```bash
+   docker compose -f docker-compose.jenkins.yml up -d --build
+   ```
+
+4. Open <http://localhost:8080> and sign in with the credentials from `jenkins/.env`.
+
+The **Olivia Bridal Beauty** multibranch job is created automatically. It
+checks the GitHub repository every 5 minutes and builds each branch that
+contains a `Jenkinsfile`. You can also click **Scan Multibranch Pipeline Now**.
+A `localhost` Jenkins can't receive GitHub webhooks, so it polls instead.
+
+Configuration options in `jenkins/.env`:
+
+| Variable | Purpose |
+| --- | --- |
+| `JENKINS_ADMIN_ID` / `JENKINS_ADMIN_PASSWORD` | Admin login |
+| `JENKINS_REPO_URL` | Repository to build (defaults to this project's GitHub URL) |
+| `JENKINS_REPO_CREDENTIALS_ID` | Only for a private repo: the ID of a *Username with password* credential (GitHub username + personal access token) that you add in Jenkins |
+
+Changes to `casc.yaml` or `jenkins/.env` take effect after
+`docker compose -f docker-compose.jenkins.yml up -d --build`. Configuration as Code
+re-applies on every start, so settings changed in the UI that `casc.yaml` also
+defines are overwritten on restart.
+
+Jenkins listens on `127.0.0.1` only. Builds can control the host's Docker
+engine, so only build repositories you trust.
+
+To stop Jenkins and keep its data, run
+`docker compose -f docker-compose.jenkins.yml down`. Add `-v` to also delete
+build history and job data.
+
 ## License
 
 No license has been specified for this project. Add a `LICENSE` file if
