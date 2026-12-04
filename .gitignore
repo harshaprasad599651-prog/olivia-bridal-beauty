@@ -1,3 +1,12 @@
 node_modules/
 .env
 !.env.example
+# Terraform
+infra/.terraform/
+infra/.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+infra/backend.hcl
+infra/secrets.tfvars

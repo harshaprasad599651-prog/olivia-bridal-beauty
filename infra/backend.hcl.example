@@ -1,0 +1,7 @@
+# Copy to backend.hcl (git-ignored) after running scripts/bootstrap-state.sh,
+# using the storage account name it prints.
+resource_group_name  = "rg-olivia-tfstate"
+storage_account_name = "<printed-by-bootstrap-script>"
+container_name       = "tfstate"
+use_azuread_auth     = true
+# The state file "key" is set per environment by scripts/deploy.sh.
